@@ -30,15 +30,14 @@ On 2026-11-18, with nuthatch 5.22.0, a `--backfill 7200` run indexed from one pu
 Both match.
 
 ```sh
-nuthatch sql --dir . 'SELECT count(*) FROM "c0__supply" WHERE block_number BETWEEN 26434000 AND 26439999'
 nuthatch sql --dir . 'SELECT reserve, count(*) AS supplies FROM "c0__supply" GROUP BY reserve ORDER BY supplies DESC LIMIT 5'
 nuthatch sql --dir . 'SELECT block_number, tx_hash, "user", reserve, amount FROM "c0__borrow" ORDER BY block_number DESC, log_index DESC LIMIT 3'
 ```
 
 ## Run it
 
-Measured with the `nuthatch` v5.25.4 release binary, from an empty directory, on an Alchemy mainnet endpoint:
-clone in under 1 s, backfill of the last 50,000 blocks in 13 s (194,663 events), caught up to the tip
+Measured with the `nuthatch` v5.25.5 release binary, from an empty directory, on an Alchemy mainnet endpoint:
+clone in under 1 s, backfill of the last 50,000 blocks in 13 s (164,993 events), caught up to the tip
 14 s after the command started (timestamps trimmed from the log lines below).
 
 ```console
@@ -47,9 +46,9 @@ $ nuthatch init --from https://github.com/nuthatch-org/aave-v3
 $ cd aave-v3
 $ nuthatch dev --dir . --backfill 50000 --seal-direct --rpc "$NUTHATCH_RPC"
 INFO indexing nest 'aave-v3' on mainnet: 1 contract(s), 15 table(s), 0 anonymous skipped, finality Depth(64), window 20
-INFO seal-direct backfill: 26541749..=26591685 (tip 26591749, 1-way)…
-INFO ✓ sealing history done - 194663 events over blocks 26541749..=26591685 in 13s, 14481 ev/s
-INFO ✓ caught up to tip at block 26591750 - 78 events in 0s, 216 ev/s; now following
+INFO seal-direct backfill: 26556066..=26606002 (tip 26606066, 1-way)…
+INFO ✓ sealing history done - 164993 events over blocks 26556066..=26606002 in 13s, 13003 ev/s
+INFO ✓ caught up to tip at block 26606068 - 56 events in 0s, 151 ev/s; now following
 ```
 
 In a second terminal:
@@ -58,16 +57,16 @@ In a second terminal:
 $ nuthatch sql --dir . 'SELECT count(*) FROM "c0__borrow"'
  count_star()
 --------------
- 11751
+ 10219
 $ nuthatch sql --dir . 'SELECT reserve, count(*) AS supplies FROM "c0__supply" GROUP BY reserve ORDER BY supplies DESC LIMIT 3'
  reserve                                    | supplies
 --------------------------------------------+----------
- 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 | 9363
- 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 | 8344
- 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 | 2951
+ 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 | 8151
+ 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 | 6630
+ 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 | 2769
 ```
 
-(Both reserves above are WETH and WBTC. Counts are from a run on 2026-12-09 and move with the chain.)
+(Both reserves above are WETH and WBTC. Counts are from a run on 2026-12-11 and move with the chain.)
 
 **Bring your own RPC.** `$NUTHATCH_RPC` is any Ethereum mainnet endpoint, for example a free Alchemy,
 Infura or dRPC key; check it first with `nuthatch doctor --rpc "$NUTHATCH_RPC"`. The keyless endpoint
